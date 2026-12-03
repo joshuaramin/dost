@@ -1,9 +1,14 @@
+import "dotenv/config";
+
 import { PrismaCRUDManager } from "../lib/helpers/useCrud.js";
 import { UserInterface } from "../lib/interface/user.interface.js";
 import { prisma } from "../lib/prisma/system/prisma.js";
 import { User } from "../lib/prisma/system/generated/prisma/client.js";
 import { UserWhereInput } from "../lib/prisma/system/generated/prisma/models.js";
 import { AppError } from "../lib/common/appError.js";
+import jwt from "jsonwebtoken";
+import { renderWelcomeTemplate } from "../lib/emails/templates/adovocaid-welcome.js";
+import { sendEmail } from "../lib/emails/sendEmail.js";
 
 const UserManage = new PrismaCRUDManager<User, "user_id", typeof prisma.user>(
   prisma.user,
@@ -146,49 +151,111 @@ export const GetUserById = async (data: any) => {
 export const CreateUser = async (data: any) => {
   const existingUser = await UserManage.readById(data.email, "email");
 
-  if (existingUser) throw new AppError("Email address is already exist", 409);
+  if (existingUser) {
+    throw new AppError("Email address already exists.", 409);
+  }
 
-  const user = UserManage.create(
-    {
-      email: data.email,
-      Profile: {
-        create: {
-          first_name: data.first_name,
-          last_name: data.last_name,
-          location: data.location,
-        },
-      },
-      role: {
-        connect: { role_id: data.role_id },
-      },
-      organization: {
-        connect: { organization_id: data.organization_id },
-      },
-      userReward: {
-        create: {
-          total_points: 0,
-          current_level_id: "cmuz4i4u90000i6y409gpft64",
-        },
-      },
-    },
-    {
-      userReward: {
-        select: {
-          user_id: true,
-          user: true,
-          level: {
-            select: {
-              reward_level_id: true,
-              name: true,
-              min_points: true,
-            },
+  const jwtSecret = process.env.JWT_SECRET;
+
+  if (!jwtSecret) {
+    throw new Error("JWT_SECRET is not configured.");
+  }
+
+  const baseUrl =
+    process.env.NODE_ENV === "production"
+      ? process.env.PRODUCTION_URL
+      : process.env.DEVELOPMENT_URL;
+
+  if (!baseUrl) {
+    throw new Error("Application URL is not configured.");
+  }
+
+  let user;
+
+  try {
+    user = await UserManage.create(
+      {
+        email: data.email,
+        Profile: {
+          create: {
+            first_name: data.first_name,
+            last_name: data.last_name,
+            location: data.location,
           },
-          total_points: true,
-          current_level_id: true,
+        },
+        role: {
+          connect: { role_id: data.role_id },
+        },
+        organization: {
+          connect: {
+            organization_id: data.organization_id,
+          },
+        },
+        userReward: {
+          create: {
+            total_points: 0,
+            current_level_id: "cmuz4i4u90000i6y409gpft64",
+          },
         },
       },
+      {
+        userReward: {
+          select: {
+            user_id: true,
+            user: true,
+            level: {
+              select: {
+                reward_level_id: true,
+                name: true,
+                min_points: true,
+              },
+            },
+            total_points: true,
+            current_level_id: true,
+          },
+        },
+      },
+    );
+  } catch (error: any) {
+    if (error.code === "P2002") {
+      throw new AppError("Email address already exists.", 409);
+    }
+
+    throw error;
+  }
+
+  const token = await jwt.sign(
+    {
+      user_id: user.user_id,
+      email: user.email,
+      type: "email-verification",
+    },
+    jwtSecret,
+    {
+      expiresIn: "24h",
     },
   );
+
+  const activationUrl = `${baseUrl.replace(/\/+$/, "")}/auth/verified?token=${encodeURIComponent(token)}`;
+
+  const fullname = [data.first_name, data.last_name].filter(Boolean).join(" ");
+
+  try {
+    const html = await renderWelcomeTemplate(fullname, activationUrl);
+
+    await sendEmail({
+      to: data.email,
+      subject: "Account Verification",
+      html,
+    });
+  } catch (error) {
+    console.error("Registration email delivery failed:", error);
+
+    throw new AppError(
+      "Account created, but verification email could not be sent. Please request another verification email.",
+      500,
+    );
+  }
 
   return user;
 };

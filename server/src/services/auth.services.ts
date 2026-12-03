@@ -305,17 +305,14 @@ export const AuthLogout = async (id: string) => {
   };
 };
 
-export const GetDeviceSessions = async ({
-  after,
-  before,
-  filter: { orderBy, sortBy },
-  limit,
-  user_id,
-}: DeviceSessionInterface) => {
+export const GetDeviceSessions = async (
+  id: string,
+  { after, before, filter: { orderBy, sortBy }, limit }: DeviceSessionInterface,
+) => {
   const where: DeviceSessionWhereInput = {
     is_deleted: false,
     user: {
-      user_id,
+      user_id: id,
     },
   };
 

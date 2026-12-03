@@ -74,7 +74,7 @@ export default function Home() {
           </Button>
         </div>
       </section>
-      <section className={styles.mapSection}>
+      <section id="#surveillance-map" className={styles.mapSection}>
         <TitleWrapper title="Surveillance Map" />
         <SurveillanceMapClient />
         <div className={styles.mapDisclaimer}>
@@ -86,7 +86,7 @@ export default function Home() {
           </Text>
         </div>
       </section>
-      <section>
+      <section id="#educational-resources">
         <TitleWrapper title="Educational Resources" />
         <Grid gap={10} max={"1fr"} min={430}>
           {EducationLoading
@@ -124,7 +124,7 @@ export default function Home() {
               )}
         </Grid>
       </section>
-      <section>
+      <section id="methodology">
         <TitleWrapper title="METHODOLOGY" />
 
         <Title size="md">A Four-Stage of Intelligence Pipeline</Title>
@@ -181,7 +181,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section>
+      <section id="#research-paper">
         <TitleWrapper title="Research Partners" />
         <Grid gap={50} max={200} min={100}>
           {OrganizationData?.data.edges.map(

@@ -1,40 +1,78 @@
 "use client";
 
-import Avatar from "@/components/Avatar/avatar";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import React from "react";
 import { TbSettings, TbBell } from "react-icons/tb";
 
-//lib & hooks
-import styles from "@/styles/lib/ui/profile.module.scss";
-import { sessionStore } from "@/lib/utils/sessions";
+// Components
+import Avatar from "@/components/Avatar/avatar";
 import Title from "@/components/Typography/Title/title";
 import Text from "@/components/Typography/Text/text";
+
+// Styles
+import styles from "@/styles/lib/ui/profile.module.scss";
+
+// Lib
+import { sessionStore } from "@/lib/utils/sessions";
 
 export default function Profile() {
   const router = useRouter();
 
-  const token = sessionStore.get();
+  const [session, setSession] = useState(() => sessionStore.get());
+
+  // Initialize session
+  useEffect(() => {
+    setSession(sessionStore.get());
+  }, []);
+
+  // Session data
+  const user = session?.data;
+
+  const userId = user?.user_id;
+  const firstName = user?.Profile?.first_name ?? "User";
+  const lastName = user?.Profile?.last_name ?? "";
+  const roleName = user?.Role?.name ?? "No Role";
+
+  // Navigation
+  const onProfile = () => {
+    if (!userId) return;
+
+    router.push(`/dashboard/me/${userId}`);
+  };
+
+  const onSettings = () => {
+    router.push("/dashboard/settings");
+  };
+
+  const onNotifications = () => {
+    router.push("/dashboard/notifications");
+  };
 
   return (
     <div className={styles.footer}>
+      {/* User Profile */}
       <div className={styles.col1}>
-        <Avatar
-          onClick={() => router.push(`/dashboard/me/${token?.data.user_id}`)}
-          variant="md"
-        />
+        <Avatar onClick={onProfile} variant="md" />
+
         <div className={styles.header}>
-          <Title size="sm" style={{ color: "#fff" }}>
-            {token?.data.Profile.first_name} {token?.data.Profile.last_name}
-          </Title>
-          <Text size="sm">{token?.data.Role.name}</Text>
+          <h2>
+            {firstName} {lastName}
+          </h2>
+          <Text size="sm">{roleName}</Text>
         </div>
       </div>
+
+      {/* Actions */}
       <div className={styles.col2}>
-        <button onClick={() => router.push("/dashboard/settings")}>
+        <button type="button" aria-label="Settings" onClick={onSettings}>
           <TbSettings size={28} />
         </button>
-        <button>
+
+        <button
+          type="button"
+          aria-label="Notifications"
+          onClick={onNotifications}
+        >
           <TbBell size={28} />
         </button>
       </div>

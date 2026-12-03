@@ -63,11 +63,7 @@ export const Personnel: PersonalOrganics[] = [
         position: "Senior Geospatial Data Scientist",
         url: "/assets/sinapilo.png",
       },
-      {
-        name: "Castillo Angelica",
-        position: "Senior Data Sciencetist",
-        url: "/assets/abdel.png",
-      },
+
       {
         name: "Rembulat, Joshua",
         position: "Project Technical Specialist ll (Web Developer)",

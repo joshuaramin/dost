@@ -5,47 +5,35 @@
 @use "@/styles/radius.module" as *;
 
 .container {
-    padding: 2rem 10rem;
+    width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+    padding: 2rem 1.1rem;
 
-    // @include up(xxl) {
-    //     padding: 3rem 5rem;
-    // }
+    // Small mobile
+    @include up(sm) {
+        padding: 2.5rem 1.5rem;
+    }
 
-    // @include up(xl) {
-    //     padding: 3rem;
-    // }
+    // Tablet
+    @include up(md) {
+        padding: 3rem 2rem;
+    }
 
-    // @include up(lg) {
-    //     padding: 3rem 0;
-    // }
+    // Small desktop
+    @include up(lg) {
+        padding: 3rem 4rem;
+    }
 
-    // @include up(md) {
-    //     padding: 3rem;
-    // }
+    // Desktop
+    @include up(xl) {
+        padding: 3rem 5rem;
+    }
 
-    // @include up(sm) {
-    //     padding: 3rem 1.1rem;
-    // }
-
-    // @include down(xxl) {
-    //     padding: 3rem 7rem;
-    // }
-
-    // @include down(xl) {
-    //     padding: 3rem;
-    // }
-
-    // @include down(lg) {
-    //     padding: 3rem 4rem;
-    // }
-
-    // @include down(md) {
-    //     padding: 3rem 1.5rem;
-    // }
-
-    // @include down(sm) {
-    //     padding: 3rem 1.1rem;
-    // }
+    // Large desktop
+    @include up(xxl) {
+        padding: 3rem 10rem;
+    }
 
     .container_header {
         padding: 2rem 0;
@@ -53,14 +41,14 @@
         flex-direction: column;
         gap: 20px;
 
+        @include down(sm) {
+            padding: 1.5rem 0;
+        }
+
         .sub_paragraph {
             display: flex;
             align-items: center;
             gap: 10px;
-        }
-
-        @include down(sm) {
-            padding: 3rem 0;
         }
 
         h1 {
@@ -162,5 +150,4 @@
     .container_footer {
         margin-top: 2rem;
     }
-
 }

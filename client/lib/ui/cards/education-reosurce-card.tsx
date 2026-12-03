@@ -121,7 +121,6 @@ export default function EducationResourceCard({  thumbnail,  slug, type, title, 
             </div>
             <div className={styles.footer}>
               <div className={styles.footerBtn}>
-                {/* <Link href={route}>Visit Site  <TbArrowRight size={18} /></Link> */}
                 <Link href={route}>Read More</Link>
               </div>
   

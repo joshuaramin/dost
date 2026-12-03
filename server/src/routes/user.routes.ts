@@ -17,7 +17,7 @@ import express from "express";
 const router = express.Router();
 
 //Get
-router.get("/", withAuth, asyncHandler(getAllUsers));
+router.get("/", asyncHandler(getAllUsers));
 
 router.get(
   "/:id",
@@ -47,11 +47,6 @@ router.patch(
   asyncHandler(updateUserProfile),
 );
 
-router.put(
-  "/:id",
-  withAuth,
-  withPermission("user-management:update"),
-  asyncHandler(softDeleteUser),
-);
+router.put("/:id", withAuth, asyncHandler(softDeleteUser));
 
 export default router;

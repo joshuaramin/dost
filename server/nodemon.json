@@ -1,6 +1,6 @@
 {
-  "watch": ["src"],
+  "watch": [ "src" ],
   "ext": "ts,json",
-  "ignore": [],
-  "exec": "npx tsx src/server.ts"
+  "ignore": [ ],
+  "exec": "npx tsx api/server.ts"
 }

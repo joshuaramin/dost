@@ -92,7 +92,7 @@ export const renderWelcomeTemplate = async (
                 <tr>
                   <td width="90" valign="middle">
                     <img
-                      src="https://d2i0afz2m2bklk.cloudfront.net/advocaid-logo.png"
+                      src="https://ajxuatqnkjknuqeszdzz.supabase.co/storage/v1/object/public/advocaid/logo.png"
                       alt="Advocaid PH"
                       width="80"
                       height="80"
@@ -310,7 +310,7 @@ export const renderWelcomeTemplate = async (
                 <tr>
                   <td width="90" valign="middle">
                     <img
-                      src="https://d2i0afz2m2bklk.cloudfront.net/advocaid-logo.png"
+                      src="https://ajxuatqnkjknuqeszdzz.supabase.co/storage/v1/object/public/advocaid/logo.png"
                       alt="Advocaid PH"
                       width="80"
                       height="80"

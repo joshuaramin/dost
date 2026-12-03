@@ -30,7 +30,7 @@ export default function Header() {
           </div>
         </header>
         <nav>
-          <Link className={PrimaryFont.className} href={"/"}>
+          <Link className={PrimaryFont.className} href={"/#surviellance-map"}>
             Surveillance Map
           </Link>
           <Link className={PrimaryFont.className} href={"/"}>
