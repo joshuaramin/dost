@@ -71,7 +71,7 @@ const useFormMutation = <TVariables = unknown, TData = unknown>({
       }
 
       const res = await axios({
-        url: `${API_URL}/${url}`,
+        url: `https://dost-server-git-development-joshuaramins-projects.vercel.app/${url}`,
         method,
         headers: requestHeaders,
         params,

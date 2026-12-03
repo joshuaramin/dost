@@ -28,10 +28,13 @@ const useFormQuery = <TData = unknown, TVariables = unknown>({
     queryKey: key,
     enabled,
     queryFn: async () => {
-      const res = await axios.get<TData>(`${API_URL}/${url}`, {
-        headers,
-        params,
-      });
+      const res = await axios.get<TData>(
+        `https://dost-server-git-development-joshuaramins-projects.vercel.app//${url}`,
+        {
+          headers,
+          params,
+        },
+      );
       return res.data;
     },
   });
