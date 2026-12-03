@@ -19,7 +19,6 @@ export const getAllDeviceSesisonByUserId = async (
         sortBy: sortBy as string,
       },
       limit: limit as string,
-      user_id: user_id as string,
     });
 
     return response.status(200).json({
