@@ -8,7 +8,7 @@ import { UserWhereInput } from "../lib/prisma/system/generated/prisma/models.js"
 import { AppError } from "../lib/common/appError.js";
 import jwt from "jsonwebtoken";
 import { renderWelcomeTemplate } from "../lib/emails/templates/adovocaid-welcome.js";
-import { sendEmail } from "@/lib/emails/sendEmail.js";
+import { sendEmail } from "../lib/emails/sendEmail.js";
 
 const UserManage = new PrismaCRUDManager<User, "user_id", typeof prisma.user>(
   prisma.user,
