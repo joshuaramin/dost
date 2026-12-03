@@ -188,16 +188,15 @@ export default function Page() {
       <Form onSubmit={handleSubmit(onHandleSubmit)}>
         {step === 1 && (
           <div className={styles.container_role}>
-            <Grid max={0} min={250} gap={20}>
+            <Grid max={"1fr"} min={350} gap={20}>
               {RoleData?.data.edges
                 .filter(
-                  (r) =>
-                    r.node.name !== "Super Administrator" &&
-                    r.node.name !== "Developer",
+                  ({ node }) =>
+                    node.name !== "Super Administrator" &&
+                    node.name !== "Developer",
                 )
                 .map(({ node }) => {
                   const { name, role_id } = node;
-
                   const isSelected = selectedRoleId === role_id;
 
                   return (
@@ -210,7 +209,6 @@ export default function Page() {
                     >
                       <div className={styles.role_content}>
                         {getRoleIcon(name)}
-
                         <Text size="lg">{name}</Text>
                       </div>
 
@@ -230,12 +228,7 @@ export default function Page() {
             </Grid>
 
             {errors.role_id && (
-              <Text
-                size="sm"
-                style={{
-                  color: "red",
-                }}
-              >
+              <Text size="sm" style={{ color: "red" }}>
                 {errors.role_id.message}
               </Text>
             )}

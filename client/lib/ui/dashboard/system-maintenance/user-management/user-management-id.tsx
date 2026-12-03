@@ -1,25 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import styles from "@/styles/lib/ui/dashboard/system-maintenance/user-management/user-management-id.module.scss";
 
+// Hooks and utilities
 import useFormQuery from "@/lib/hooks/useQuery";
 import Template from "@/lib/ui/template";
 import headers from "@/lib/utils/headers";
 
+// Interfaces
+import type { UserByIdInterface } from "@/lib/interface/user/user.interface";
+import type { DeviceSessionsResult } from "@/lib/interface/deviceSessions/device-sessions.interface";
+import type { ActivityLogsInterfaceResult } from "@/lib/interface/activitiy-logs/activity-log.interface";
+
+// Components
 import Text from "@/components/Typography/Text/text";
 import Title from "@/components/Typography/Title/title";
 import Avatar from "@/components/Avatar/avatar";
-
-import { UserByIdInterface } from "@/lib/interface/user/user.interface";
 import Tabs from "@/components/Tabs/tab";
-import { DeviceSessionsResult } from "@/lib/interface/deviceSessions/device-sessions.interface";
-import { sessionStore } from "@/lib/utils/sessions";
 import Pagination from "@/components/Pagination/pagination";
 import DeviceSessionCard from "@/lib/ui/cards/device-session-card";
-import { ActivityLogsInterfaceResult } from "@/lib/interface/activitiy-logs/activity-log.interface";
 import ActivityLogCard from "@/lib/ui/cards/activity-log-card";
 
 interface Props {
@@ -30,101 +32,134 @@ const tabs = ["Activity Logs", "Device Sessions"] as const;
 
 type UserTabs = (typeof tabs)[number];
 
+const PAGE_LIMIT = 5;
+
+const isValidTab = (value: string | null): value is UserTabs => {
+  return tabs.some((tab) => tab === value);
+};
+
 export default function UserManagementID({ id }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const sessions = sessionStore.get();
+  // --------------------------------------------------
+  // Active tab
+  // --------------------------------------------------
 
   const activeTabParam = searchParams.get("activeTab");
 
   const [activeTab, setActiveTab] = useState<UserTabs>(
-    tabs.includes(activeTabParam as UserTabs)
-      ? (activeTabParam as UserTabs)
-      : "Activity Logs",
+    isValidTab(activeTabParam) ? activeTabParam : "Activity Logs",
   );
+
+  // Keep the selected tab synchronized with browser navigation.
+  useEffect(() => {
+    setActiveTab(isValidTab(activeTabParam) ? activeTabParam : "Activity Logs");
+  }, [activeTabParam]);
 
   const handleTabChange: React.Dispatch<React.SetStateAction<UserTabs>> = (
     value,
   ) => {
     const nextTab = typeof value === "function" ? value(activeTab) : value;
 
-    if (!tabs.includes(nextTab as UserTabs)) {
-      return;
-    }
+    if (!isValidTab(nextTab)) return;
 
-    setActiveTab(nextTab as UserTabs);
+    setActiveTab(nextTab);
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("activeTab", nextTab);
 
     router.push(
-      `/dashboard/system-maintenance/user-management/${id}?activeTab=${encodeURIComponent(
-        nextTab,
-      )}`,
-      {
-        scroll: false,
-      },
+      `/dashboard/system-maintenance/user-management/${id}?${params.toString()}`,
+      { scroll: false },
     );
   };
 
-  const [activityEndCursor, setActivityEndCursor] = useState<string>("");
-  const [activityStartCursor, setActivityStartCursor] = useState<string>("");
-  const [activityCurrentPage, setActivityCurrentPage] = useState<number>(1);
+  // --------------------------------------------------
+  // Activity Logs pagination
+  // --------------------------------------------------
 
-  const [sessionEndCursor, setSessionEndCursor] = useState<string>("");
-  const [sessionStartCursor, setSessionStartCursor] = useState<string>("");
-  const [sessionCurrentPage, setSessionCurrentPage] = useState<number>(1);
+  const [activityEndCursor, setActivityEndCursor] = useState("");
+  const [activityStartCursor, setActivityStartCursor] = useState("");
+  const [activityCurrentPage, setActivityCurrentPage] = useState(1);
 
-  const { data: UserData, isLoading } = useFormQuery<UserByIdInterface>({
-    key: ["GetSpecificUser", id],
-    url: `maintenance/users/${id}`,
-    headers,
-  });
+  // --------------------------------------------------
+  // Device Sessions pagination
+  // --------------------------------------------------
 
-  const { data: ActivityLogsData } = useFormQuery<ActivityLogsInterfaceResult>({
-    key: [
-      "ActivityLogs",
-      id,
-      activityStartCursor,
-      activityEndCursor,
-      activityCurrentPage,
-    ],
-    url: `maintenance/activity-logs/${id}`,
-    headers,
-    params: {
-      orderBy: "created_at",
-      sortBy: "desc",
-      limit: 5,
-      after: activityEndCursor || undefined,
-      before: activityStartCursor || undefined,
-    },
-  });
+  const [sessionEndCursor, setSessionEndCursor] = useState("");
+  const [sessionStartCursor, setSessionStartCursor] = useState("");
+  const [sessionCurrentPage, setSessionCurrentPage] = useState(1);
 
-  const { data: DeviceSessionData } = useFormQuery<DeviceSessionsResult>({
-    key: [
-      "DeviceSessions",
-      id,
-      sessionEndCursor,
-      sessionStartCursor,
-      sessionCurrentPage,
-      sessions?.data.user_id,
-    ],
-    url: `auth/device-sessions/${sessions?.data.user_id}`,
-    headers,
-    params: {
-      orderBy: "created_at",
-      sortBy: "desc",
-      limit: 5,
-      after: sessionEndCursor || undefined,
-      before: sessionStartCursor || undefined,
-      user_id: sessions?.data.user_id,
-    },
-  });
+  // --------------------------------------------------
+  // User query
+  // --------------------------------------------------
+
+  const { data: UserData, isLoading: isUserLoading } =
+    useFormQuery<UserByIdInterface>({
+      key: ["GetSpecificUser", id],
+      url: `maintenance/users/${id}`,
+      headers,
+    });
+
+  // --------------------------------------------------
+  // Activity Logs query
+  // --------------------------------------------------
+
+  const { data: ActivityLogsData, isLoading: isActivityLoading } =
+    useFormQuery<ActivityLogsInterfaceResult>({
+      key: [
+        "ActivityLogs",
+        id,
+        activityStartCursor,
+        activityEndCursor,
+        activityCurrentPage,
+      ],
+      url: `maintenance/activity-logs/${id}`,
+      headers,
+      params: {
+        orderBy: "created_at",
+        sortBy: "desc",
+        limit: PAGE_LIMIT,
+        after: activityEndCursor || undefined,
+        before: activityStartCursor || undefined,
+      },
+    });
+
+  // --------------------------------------------------
+  // Device Sessions query
+  // --------------------------------------------------
+
+  const { data: DeviceSessionData, isLoading: isSessionLoading } =
+    useFormQuery<DeviceSessionsResult>({
+      key: [
+        "DeviceSessions",
+        id,
+        sessionEndCursor,
+        sessionStartCursor,
+        sessionCurrentPage,
+      ],
+      // Important: use the user being viewed, not the logged-in user.
+      url: `auth/device-sessions/${id}`,
+      headers,
+      params: {
+        orderBy: "created_at",
+        sortBy: "desc",
+        limit: PAGE_LIMIT,
+        after: sessionEndCursor || undefined,
+        before: sessionStartCursor || undefined,
+        user_id: id,
+      },
+    });
+
+  // --------------------------------------------------
+  // Activity Logs pagination handlers
+  // --------------------------------------------------
 
   const onHandleActivityNextPage = () => {
     const pageInfo = ActivityLogsData?.data.pageInfo;
 
-    if (!pageInfo?.hasNextPage || !pageInfo.endCursor) {
-      return;
-    }
+    if (!pageInfo?.hasNextPage || !pageInfo.endCursor) return;
 
     setActivityStartCursor("");
     setActivityEndCursor(pageInfo.endCursor);
@@ -134,21 +169,21 @@ export default function UserManagementID({ id }: Props) {
   const onHandleActivityPrevPage = () => {
     const pageInfo = ActivityLogsData?.data.pageInfo;
 
-    if (!pageInfo?.hasPrevPage || !pageInfo.startCursor) {
-      return;
-    }
+    if (!pageInfo?.hasPrevPage || !pageInfo.startCursor) return;
 
     setActivityEndCursor("");
     setActivityStartCursor(pageInfo.startCursor);
-    setActivityCurrentPage((prev) => prev - 1);
+    setActivityCurrentPage((prev) => Math.max(prev - 1, 1));
   };
+
+  // --------------------------------------------------
+  // Device Sessions pagination handlers
+  // --------------------------------------------------
 
   const onHandleSessionNextPage = () => {
     const pageInfo = DeviceSessionData?.data.pageInfo;
 
-    if (!pageInfo?.hasNextPage || !pageInfo.endCursor) {
-      return;
-    }
+    if (!pageInfo?.hasNextPage || !pageInfo.endCursor) return;
 
     setSessionStartCursor("");
     setSessionEndCursor(pageInfo.endCursor);
@@ -158,18 +193,20 @@ export default function UserManagementID({ id }: Props) {
   const onHandleSessionPrevPage = () => {
     const pageInfo = DeviceSessionData?.data.pageInfo;
 
-    if (!pageInfo?.hasPrevPage || !pageInfo.startCursor) {
-      return;
-    }
+    if (!pageInfo?.hasPrevPage || !pageInfo.startCursor) return;
 
     setSessionEndCursor("");
     setSessionStartCursor(pageInfo.startCursor);
-    setSessionCurrentPage((prev) => prev - 1);
+    setSessionCurrentPage((prev) => Math.max(prev - 1, 1));
   };
+
+  // --------------------------------------------------
+  // User information
+  // --------------------------------------------------
 
   const user = UserData?.data;
 
-  if (isLoading) {
+  if (isUserLoading) {
     return (
       <Template title="User Management" description="">
         <div className={styles.container}>
@@ -196,11 +233,17 @@ export default function UserManagementID({ id }: Props) {
   const firstName = user.Profile?.first_name ?? "";
   const lastName = user.Profile?.last_name ?? "";
   const fullName = `${firstName} ${lastName}`.trim();
+
   const roleName = user.role?.name ?? "No role assigned";
+
+  // --------------------------------------------------
+  // Render
+  // --------------------------------------------------
 
   return (
     <Template title="User Management" description="">
       <div className={styles.container}>
+        {/* User profile header */}
         <div className={styles.header}>
           <Avatar variant="xxl" />
 
@@ -221,6 +264,7 @@ export default function UserManagementID({ id }: Props) {
           </div>
         </div>
 
+        {/* User information content */}
         <div className={styles.body}>
           <div className={styles.body_header}>
             <Tabs
@@ -231,32 +275,29 @@ export default function UserManagementID({ id }: Props) {
           </div>
 
           <div className={styles.body_content}>
+            {/* Activity Logs */}
             {activeTab === "Activity Logs" && (
               <div className={styles.activity_logs_group}>
-                {ActivityLogsData?.data.edges.map(
-                  ({
-                    node: {
-                      activity_logs_id,
-                      created_at,
-                      description,
-                      is_deleted,
-                      type,
-                    },
-                  }) => (
+                {isActivityLoading ? (
+                  <Text size="sm">Loading activity logs...</Text>
+                ) : ActivityLogsData?.data.edges.length ? (
+                  ActivityLogsData.data.edges.map(({ node }) => (
                     <ActivityLogCard
-                      key={activity_logs_id}
-                      created_at={created_at}
-                      is_deleted={is_deleted}
-                      activity_logs_id={activity_logs_id}
-                      type={type}
-                      description={description}
+                      key={node.activity_logs_id}
+                      created_at={node.created_at}
+                      is_deleted={node.is_deleted}
+                      activity_logs_id={node.activity_logs_id}
+                      type={node.type}
+                      description={node.description}
                     />
-                  ),
+                  ))
+                ) : (
+                  <Text size="sm">No activity logs found for this user.</Text>
                 )}
 
                 <Pagination
                   currentPage={activityCurrentPage}
-                  pageSize={5}
+                  pageSize={PAGE_LIMIT}
                   totalItems={ActivityLogsData?.data.totalCount ?? 0}
                   currentItems={ActivityLogsData?.data.edges.length ?? 0}
                   hasNextPage={
@@ -271,36 +312,31 @@ export default function UserManagementID({ id }: Props) {
               </div>
             )}
 
+            {/* Device Sessions */}
             {activeTab === "Device Sessions" && (
               <div className={styles.session_group}>
-                {DeviceSessionData?.data.edges.map(
-                  ({
-                    node: {
-                      device_sessions_id,
-                      browser,
-                      device_name,
-                      device_type,
-                      ip_address,
-                      os,
-                      user_agent,
-                    },
-                  }) => (
+                {isSessionLoading ? (
+                  <Text size="sm">Loading device sessions...</Text>
+                ) : DeviceSessionData?.data.edges.length ? (
+                  DeviceSessionData.data.edges.map(({ node }) => (
                     <DeviceSessionCard
-                      key={device_sessions_id}
-                      browser={browser}
-                      device_name={device_name}
-                      device_sessions_id={device_sessions_id}
-                      device_type={device_type}
-                      ip_address={ip_address}
-                      os={os}
-                      user_agent={user_agent}
+                      key={node.device_sessions_id}
+                      browser={node.browser}
+                      device_name={node.device_name}
+                      device_sessions_id={node.device_sessions_id}
+                      device_type={node.device_type}
+                      ip_address={node.ip_address}
+                      os={node.os}
+                      user_agent={node.user_agent}
                     />
-                  ),
+                  ))
+                ) : (
+                  <Text size="sm">No device sessions found for this user.</Text>
                 )}
 
                 <Pagination
                   currentPage={sessionCurrentPage}
-                  pageSize={5}
+                  pageSize={PAGE_LIMIT}
                   totalItems={DeviceSessionData?.data.totalCount ?? 0}
                   currentItems={DeviceSessionData?.data.edges.length ?? 0}
                   hasNextPage={

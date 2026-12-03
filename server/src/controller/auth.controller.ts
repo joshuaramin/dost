@@ -62,11 +62,11 @@ export async function Logout(request: Request, response: Response) {
 }
 
 export const DeviceSessions = async (request: Request, response: Response) => {
-  const userId = String(request.params.id);
+  const id = String(request.params.id);
 
   const { orderBy, sortBy, after, before, limit, search } = request.query;
 
-  const result = await GetDeviceSessions({
+  const result = await GetDeviceSessions(id, {
     after: after as string,
     before: before as string,
     filter: {
@@ -75,7 +75,6 @@ export const DeviceSessions = async (request: Request, response: Response) => {
       sortBy: sortBy as string,
     },
     limit: limit as string,
-    user_id: userId,
   });
 
   return response.status(200).json({

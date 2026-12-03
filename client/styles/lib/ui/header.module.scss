@@ -9,13 +9,34 @@
 
     .header_nav {
         width: 100%;
-        padding: 1em 10rem;
+        padding: 1rem 1.1rem;
         background-color: color(primary, 500);
         border-bottom: 0.5px solid color(secondary, 500);
+
         display: flex;
         align-items: center;
         justify-content: flex-end;
         gap: 15px;
+
+        @include up(sm) {
+            padding-inline: 1.5rem;
+        }
+
+        @include up(md) {
+            padding-inline: 2rem;
+        }
+
+        @include up(lg) {
+            padding-inline: 4rem;
+        }
+
+        @include up(xl) {
+            padding-inline: 5rem;
+        }
+
+        @include up(xxl) {
+            padding-inline: 7rem;
+        }
 
         a {
             font-size: font-size(base);
@@ -28,36 +49,38 @@
         width: 100%;
         display: flex;
         align-items: center;
-        padding: 3rem 10rem;
+        padding: 2rem 1.1rem;
         color: #fff;
         background-color: color(primary, 500);
 
-        @include down(xxl) {
-            padding: 3rem 7rem;
+        @include up(sm) {
+            padding: 2.5rem 1.5rem;
         }
 
-        @include down(xl) {
-            padding: 3rem 5rem;
+        @include up(md) {
+            padding: 3rem 2rem;
         }
 
-        @include down(lg) {
+        @include up(lg) {
             padding: 3rem 4rem;
         }
 
-        @include down(md) {
-            padding: 3rem 1.5rem;
+        @include up(xl) {
+            padding: 3rem 5rem;
         }
 
-        @include down(sm) {
-            padding: 3rem 1.1rem;
+        @include up(xxl) {
+            padding: 3rem 7rem;
         }
 
         button {
             width: 40px;
             height: 35px;
+
             display: none;
             justify-content: center;
             align-items: center;
+
             border: none;
             border-radius: 100px;
             background: transparent;
@@ -77,24 +100,27 @@
             align-items: center;
             gap: 20px;
 
+            @include down(sm) {
+                gap: 10px;
+            }
+
             h2 {
-                @include up(lg) {
-                    font-size: font-size(2xl);
-                }
+                font-size: font-size(base);
 
                 @include up(md) {
                     font-size: font-size(lg);
                 }
 
-                @include down(md) {
-                    font-size: font-size(base);
+                @include up(lg) {
+                    font-size: font-size(2xl);
                 }
             }
 
             span {
                 text-transform: uppercase;
+                font-size: font-size(sm);
 
-                @include up(lg) {
+                @include up(md) {
                     font-size: font-size(base);
                 }
             }
@@ -104,9 +130,9 @@
             width: 100%;
             display: flex;
             justify-content: flex-end;
+            align-items: center;
             gap: 1rem;
             font-size: font-size(base);
-
 
             @include down(xl) {
                 display: none;
@@ -117,10 +143,10 @@
                 font-size: font-size(lg);
                 font-weight: 400;
                 text-decoration: none;
+                white-space: nowrap;
 
                 &:hover {
                     color: color(secondary, 401);
-                    // text-decoration: underline;
                     text-decoration-thickness: 1.5px;
                 }
             }
@@ -135,15 +161,11 @@
         width: 100%;
         height: 10px;
         background-color: color(secondary, 401);
-        // background: linear-gradient(90deg,
-        //         color(primary, 500),
-        //         color(secondary, 500));
     }
 
     .logoBG {
         background-color: #fff;
         border-radius: 50%;
-        box-shadow: 0px 4px 10px 0px rgba(0, 0, 0, 0.2);
-
+        box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.2);
     }
 }

@@ -13,6 +13,10 @@ type Props<TVariables, TData> = {
   params?: TVariables;
 };
 
+const API_URL =
+  process.env.NODE_ENV === "production"
+    ? process.env.NEXT_PUBLIC_PRODUCTION_API_URL
+    : process.env.NEXT_PUBLIC_DEVELOPMENT_API_URL;
 const useFormQuery = <TData = unknown, TVariables = unknown>({
   key,
   url,
@@ -24,13 +28,10 @@ const useFormQuery = <TData = unknown, TVariables = unknown>({
     queryKey: key,
     enabled,
     queryFn: async () => {
-      const res = await axios.get<TData>(
-        `https://dost-server-git-development-joshuaramins-projects.vercel.app/${url}`,
-        {
-          headers,
-          params,
-        },
-      );
+      const res = await axios.get<TData>(`${API_URL}/${url}`, {
+        headers,
+        params,
+      });
       return res.data;
     },
   });

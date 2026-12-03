@@ -14,6 +14,11 @@ type Props<TVariables, TData> = {
   isMultipart?: boolean;
 };
 
+const API_URL =
+  process.env.NODE_ENV === "production"
+    ? process.env.NEXT_PUBLIC_PRODUCTION_API_URL
+    : process.env.NEXT_PUBLIC_DEVELOPMENT_API_URL;
+
 const useFormMutation = <TVariables = unknown, TData = unknown>({
   key,
   url,
@@ -66,7 +71,7 @@ const useFormMutation = <TVariables = unknown, TData = unknown>({
       }
 
       const res = await axios({
-        url: `https://dost-server-git-development-joshuaramins-projects.vercel.app/${url}`,
+        url: `${API_URL}/${url}`,
         method,
         headers: requestHeaders,
         params,

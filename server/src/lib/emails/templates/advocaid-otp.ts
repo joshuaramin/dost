@@ -77,7 +77,7 @@ export const renderOTPTemplate = async (
                 <tr>
                   <td width="80" valign="middle" style="padding-right: 15px;">
                     <img
-                      src="https://d2i0afz2m2bklk.cloudfront.net/advocaid-logo.png"
+                      src="https://ajxuatqnkjknuqeszdzz.supabase.co/storage/v1/object/public/advocaid/logo.png"
                       alt="Advocaid PH"
                       width="80"
                       height="80"
@@ -203,7 +203,7 @@ export const renderOTPTemplate = async (
                 <tr>
                   <td width="80" valign="middle" style="padding-right: 15px;">
                     <img
-                      src="https://d2i0afz2m2bklk.cloudfront.net/advocaid-logo.png"
+                      src="https://ajxuatqnkjknuqeszdzz.supabase.co/storage/v1/object/public/advocaid/logo.png"
                       alt="Advocaid PH"
                       width="80"
                       height="80"
