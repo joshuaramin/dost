@@ -29,7 +29,7 @@ const useFormQuery = <TData = unknown, TVariables = unknown>({
     enabled,
     queryFn: async () => {
       const res = await axios.get<TData>(
-        `https://dost-server-git-development-joshuaramins-projects.vercel.app//${url}`,
+        `https://dost-server-git-development-joshuaramins-projects.vercel.app/${url}`,
         {
           headers,
           params,
