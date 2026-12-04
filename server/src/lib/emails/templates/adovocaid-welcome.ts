@@ -87,7 +87,7 @@ export const renderWelcomeTemplate = async (
           style="width: 100%; max-width: 600px;"
         >
           <tr>
-            <td style="background-color: #234a6b; padding: 20px;">
+            <td style="background-color: #35408e; padding: 20px;">
               <table role="presentation" width="100%">
                 <tr>
                   <td width="90" valign="middle">
@@ -282,7 +282,7 @@ export const renderWelcomeTemplate = async (
 
               <p
                 style="
-                  color: #234a6b;
+                  color:#35408e;
                   font-family: Arial, sans-serif;
                   font-size: 11px;
                   line-height: 1.5;
@@ -305,7 +305,7 @@ export const renderWelcomeTemplate = async (
 
           <!-- Footer -->
           <tr>
-            <td style="background-color: #234a6b; padding: 25px 20px;">
+            <td style="background-color: #35408e; padding: 25px 20px;">
               <table role="presentation" width="100%">
                 <tr>
                   <td width="90" valign="middle">

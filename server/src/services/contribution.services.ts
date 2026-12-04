@@ -145,7 +145,6 @@ export const CreateContribution = async (data: any) => {
 export const UpdateContributeById = async (data: any) => {
   return await prisma.$transaction(
     async (tx) => {
-      // 1. Get the contribution
       const contribution = await tx.contribution.findUnique({
         where: {
           contribution_id: data.contribution_id,
@@ -156,7 +155,10 @@ export const UpdateContributeById = async (data: any) => {
         throw new Error("Contribution not found.");
       }
 
-      // 2. Update contribution
+      if (!data.user_id) {
+        throw new Error("Reviewer user ID is missing.");
+      }
+
       const updatedContribution = await tx.contribution.update({
         where: {
           contribution_id: data.contribution_id,
@@ -177,21 +179,35 @@ export const UpdateContributeById = async (data: any) => {
         },
       });
 
-      // 3. Award points only when transitioning to APPROVED
       const isNewlyApproved =
         data.status === "APPROVED" && contribution.status !== "APPROVED";
 
       if (isNewlyApproved) {
-        const actionType = data.classification as RewardActionType;
+        const actionTypes: RewardActionType[] = [];
 
-        const rewardRule = await tx.rewardPointRule.findUnique({
-          where: {
-            action_type: actionType,
-          },
-        });
+        if (contribution.classification === "MISINFORMATION") {
+          actionTypes.push("MISINFORMATION");
+        } else {
+          actionTypes.push("EXPERIENCE");
+        }
 
-        if (rewardRule?.is_active) {
-          // Prevent duplicate reward transactions
+        if (contribution.image_url || contribution.source_url) {
+          actionTypes.push("MEDIA");
+        }
+
+        let totalRewardPoints = 0;
+
+        for (const actionType of actionTypes) {
+          const rewardRule = await tx.rewardPointRule.findUnique({
+            where: {
+              action_type: actionType,
+            },
+          });
+
+          if (!rewardRule?.is_active) {
+            continue;
+          }
+
           const existingReward = await tx.rewardTransaction.findUnique({
             where: {
               contribution_id_action_type: {
@@ -201,59 +217,63 @@ export const UpdateContributeById = async (data: any) => {
             },
           });
 
-          if (!existingReward) {
-            // Record reward transaction
-            await tx.rewardTransaction.create({
-              data: {
-                user_id: contribution.user_id,
-                contribution_id: contribution.contribution_id,
-                reward_point_rule_id: rewardRule.reward_point_rule_id,
-                action_type: actionType,
-                points: rewardRule.points,
-              },
-            });
+          if (existingReward) {
+            continue;
+          }
 
-            // Increment existing points
-            const userReward = await tx.userReward.upsert({
-              where: {
-                user_id: contribution.user_id,
-              },
-              create: {
-                user_id: contribution.user_id,
-                total_points: rewardRule.points,
-              },
-              update: {
-                total_points: {
-                  increment: rewardRule.points,
-                },
-              },
-            });
+          await tx.rewardTransaction.create({
+            data: {
+              user_id: contribution.user_id,
+              contribution_id: contribution.contribution_id,
+              reward_point_rule_id: rewardRule.reward_point_rule_id,
+              action_type: actionType,
+              points: rewardRule.points,
+            },
+          });
 
-            // Determine current reward level
-            const level = await tx.rewardLevel.findFirst({
-              where: {
-                is_active: true,
-                min_points: {
-                  lte: userReward.total_points,
-                },
-              },
-              orderBy: {
-                min_points: "desc",
-              },
-            });
+          totalRewardPoints += rewardRule.points;
+        }
 
+        if (totalRewardPoints > 0) {
+          const userReward = await tx.userReward.upsert({
+            where: {
+              user_id: contribution.user_id,
+            },
+            create: {
+              user_id: contribution.user_id,
+              total_points: totalRewardPoints,
+            },
+            update: {
+              total_points: {
+                increment: totalRewardPoints,
+              },
+            },
+          });
+
+          const level = await tx.rewardLevel.findFirst({
+            where: {
+              is_active: true,
+              min_points: {
+                lte: userReward.total_points,
+              },
+            },
+            orderBy: {
+              min_points: "desc",
+            },
+          });
+
+          if (level && level.reward_level_id !== userReward.current_level_id) {
             await tx.userReward.update({
               where: {
                 user_id: contribution.user_id,
               },
               data: {
-                current_level_id: level?.reward_level_id ?? null,
+                current_level_id: level.reward_level_id,
               },
             });
           }
         }
       }
-
       return updatedContribution;
     },
     {

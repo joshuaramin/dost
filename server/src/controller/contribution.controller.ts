@@ -108,17 +108,8 @@ export const updateContribution = async (
   response: Response,
 ) => {
   console.log(request.body);
-  const parsedData = UpdateContributionSchema.safeParse(request.body);
 
-  if (!parsedData.success) {
-    return response.status(400).json({
-      message: "Invalid Schema",
-      schema: z.flattenError(parsedData.error),
-      timestamp: new Date(Date.now()),
-    });
-  }
-
-  const result = UpdateContributeById(parsedData.data);
+  const result = UpdateContributeById(request.body);
 
   return response.status(200).json({
     ...result,

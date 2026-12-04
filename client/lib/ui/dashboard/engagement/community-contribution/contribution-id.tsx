@@ -26,7 +26,7 @@ import { UpdateContributionSchema } from "@/lib/validations/contribution.validat
 import { sessionStore } from "@/lib/utils/sessions";
 import { ContributionIdInterface } from "@/lib/interface/contribution/contribution.interface";
 import cn from "@/lib/utils/cn";
-import { toastSuccess } from "@/lib/ui/toast";
+import { toastError, toastSuccess } from "@/lib/ui/toast";
 import Paragraph from "@/components/Typography/Paragraph/paragraph";
 
 interface Props {
@@ -111,7 +111,11 @@ const getSentimentIcon = (sentiment: ContributionSentiment) => {
 };
 
 export default function ContributionID({ id }: Props) {
-  const token = sessionStore.get();
+  const [sessions, setSessions] = useState(() => sessionStore.get());
+
+  useEffect(() => {
+    setSessions(sessionStore.get());
+  }, []);
 
   const { data, isLoading } = useFormQuery<ContributionIdInterface>({
     key: ["ContributionId", id],
@@ -167,8 +171,8 @@ export default function ContributionID({ id }: Props) {
     setValue("status", normalizedStatus);
     setValue("sentiment", normalizedSentiment);
     setValue("language", language);
-    setValue("user_id", token?.data.user_id || "");
-  }, [contribution, id, setValue, token?.data.user_id]);
+    setValue("user_id", sessions?.data?.user_id || "");
+  }, [contribution, id, setValue, sessions?.data?.user_id]);
 
   const classification = normalizeClassification(contribution?.classification);
 
@@ -189,9 +193,22 @@ export default function ContributionID({ id }: Props) {
     setValue("sentiment", value);
   };
 
-  const onSubmit = (newStatus: ContributionStatus) => {
-    const formData = getValues();
+  console.log("Reviewer user ID:", sessions?.data?.user_id);
+  console.log("Session:", sessions);
 
+  const onSubmit = (newStatus: ContributionStatus) => {
+    const userId = sessions?.data?.user_id;
+
+    if (!userId) {
+      toastError({
+        title: "Authentication Error",
+        body: "Your user session is missing. Please log in again.",
+      });
+
+      return;
+    }
+
+    const formData = getValues();
     const reviewReason = String(formData.review_reason || "").trim();
 
     if (newStatus === "DECLINED" && !reviewReason) {
@@ -209,11 +226,12 @@ export default function ContributionID({ id }: Props) {
       {
         contribution_id: id,
         status: newStatus,
+        classification,
         review_at: new Date().toISOString(),
-        language: language,
+        language,
         review_reason: reviewReason,
         sentiment: selectedSentiment,
-        user_id: token?.data.user_id,
+        user_id: userId,
       },
       {
         onSuccess: () => {
@@ -227,24 +245,9 @@ export default function ContributionID({ id }: Props) {
             title: "Contribution Updated Successfully",
             body: `The contribution has been marked as ${newStatus.toLowerCase()}.`,
           });
-
-          activityMutation.mutate(
-            {
-              type: "UPDATE",
-              description: `User updated the status of contribution ID: ${id}.`,
-              user_id: token?.data.user_id,
-            },
-            {
-              onSuccess: (data) => {
-                {
-                  console.log("Acitvity Log created", data);
-                }
-              },
-            },
-          );
         },
-        onError: (err) => {
-          console.log(err);
+        onError: (error) => {
+          console.error("Contribution update failed:", error);
         },
       },
     );

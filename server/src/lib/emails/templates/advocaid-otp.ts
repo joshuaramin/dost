@@ -70,7 +70,7 @@ export const renderOTPTemplate = async (
 
         <!-- HEADER -->
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
-          style="max-width: 600px; background-color: #234a6b;">
+          style="max-width: 600px; background-color: #35408e;">
           <tr>
             <td style="padding: 20px 25px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -150,7 +150,7 @@ export const renderOTPTemplate = async (
 
               <!-- OTP BOX -->
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
-                style="background-color: #234a6b; margin: 30px 0;">
+                style="background-color: #35408e; margin: 30px 0;">
                 <tr>
                   <td style="padding: 20px 12px;">
 
@@ -195,7 +195,7 @@ export const renderOTPTemplate = async (
 
         <!-- FOOTER -->
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
-          style="max-width: 600px; background-color: #234a6b;">
+          style="max-width: 600px; background-color: #35408e;">
           <tr>
             <td style="padding: 25px;">
 

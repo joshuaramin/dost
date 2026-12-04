@@ -116,12 +116,7 @@ export const GetUserById = async (data: any) => {
           created_at: true,
         },
       },
-      userBadges: {
-        select: {
-          badge_id: true,
-          badge: true,
-        },
-      },
+      userBadges: true,
       userReward: {
         select: {
           user_reward_id: true,
@@ -163,7 +158,7 @@ export const CreateUser = async (data: any) => {
 
   const baseUrl =
     process.env.NODE_ENV === "production"
-      ? process.env.PRODUCTION_URL
+      ? "https://dost-ap8f.vercel.app/"
       : process.env.DEVELOPMENT_URL;
 
   if (!baseUrl) {

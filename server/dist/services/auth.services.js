@@ -366,8 +366,9 @@ export const AuthRegister = async (data) => {
     }, jwtSecret, {
         expiresIn: "24h",
     });
-    const baseUrl = process.env.NODE_ENV === "production"
-        ? process.env.PRODUCTION_URL
+    const baseUrl =
+      process.env.NODE_ENV === "production"
+        ? "https://dost-ap8f.vercel.app/"
         : process.env.DEVELOPMENT_URL;
     if (!baseUrl) {
         throw new Error("Application URL is not configured.");
